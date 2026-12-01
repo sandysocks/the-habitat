@@ -15,9 +15,9 @@
 <style>
 :root {
   --paper: #EEF1E8; --surface: #F8F9F4; --ink: #1F2B26; --muted: #56645D; --rule: #D2D9CE;
-  --sandy: #9A5D16; --sandy-fill: #CF9440; --sandy-tint: #F4E5C9;
-  --cat: #17646C; --cat-fill: #3E9AA3; --cat-tint: #D3EBEA;
-  --sandy-btn: #9A5D16; --cat-btn: #17646C; --on-btn: #FFFFFF;
+  --amber: #9A5D16; --amber-fill: #CF9440; --amber-tint: #F4E5C9;
+  --teal: #17646C; --teal-fill: #3E9AA3; --teal-tint: #D3EBEA;
+  --amber-btn: #9A5D16; --teal-btn: #17646C; --on-btn: #FFFFFF;
   --sky-top: #CDE4EA; --sky-bottom: #F2E7CB;
   --ground: #D9B56A; --grass: #8FA54A; --acacia: #6E7B3E; --water: #5FAFC4; --water-hi: #A7DCE6; --water-deep: #4C9DB3;
   --reed: #6F8A3A; --cattail: #7A5A35; --lily: #6FA05A;
@@ -30,7 +30,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #111A1D; --surface: #172328; --ink: #E6ECE7; --muted: #9AA9A3; --rule: #2A383D;
-    --sandy: #E9AE5E; --sandy-tint: #2C2417; --cat: #6CCAD1; --cat-tint: #12292D; --sandy-btn: #E9AE5E; --cat-btn: #6CCAD1; --on-btn: #10181B;
+    --amber: #E9AE5E; --amber-tint: #2C2417; --teal: #6CCAD1; --teal-tint: #12292D; --amber-btn: #E9AE5E; --teal-btn: #6CCAD1; --on-btn: #10181B;
     --sky-top: #0F2230; --sky-bottom: #2C3D46;
     --ground: #9C7A3C; --grass: #6C8237; --acacia: #4E5A2C; --water: #2F7487; --water-hi: #5DA6B8; --water-deep: #255F70;
     --reed: #556B2C; --cattail: #5E4429; --lily: #4F7A40;
@@ -40,7 +40,7 @@
 }
 :root[data-theme="dark"] {
   --paper: #111A1D; --surface: #172328; --ink: #E6ECE7; --muted: #9AA9A3; --rule: #2A383D;
-  --sandy: #E9AE5E; --sandy-tint: #2C2417; --cat: #6CCAD1; --cat-tint: #12292D; --sandy-btn: #E9AE5E; --cat-btn: #6CCAD1; --on-btn: #10181B;
+  --amber: #E9AE5E; --amber-tint: #2C2417; --teal: #6CCAD1; --teal-tint: #12292D; --amber-btn: #E9AE5E; --teal-btn: #6CCAD1; --on-btn: #10181B;
   --sky-top: #0F2230; --sky-bottom: #2C3D46;
   --ground: #9C7A3C; --grass: #6C8237; --acacia: #4E5A2C; --water: #2F7487; --water-hi: #5DA6B8; --water-deep: #255F70;
   --reed: #556B2C; --cattail: #5E4429; --lily: #4F7A40;
@@ -75,11 +75,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .pet-svg.mood-sad { filter: saturate(.75); }
 .ground { fill: var(--ground); } .grass { stroke: var(--grass); } .acacia { fill: var(--acacia); stroke: var(--acacia); }
 .water { fill: var(--water); opacity: .92; } .water-hi { stroke: var(--water-hi); } .water-deep { fill: var(--water-deep); }
-.reed { stroke: var(--reed); } .cattail { fill: var(--cattail); } .lily { fill: var(--lily); }
+.reed { stroke: var(--reed); } .cattail { fill: var(--cattail); } .lily { fill: var(--lily); } .bush { fill: var(--grass); }
 
 .status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-.sandy { --accent: var(--sandy); --fill: var(--sandy-fill); --tint: var(--sandy-tint); --btn: var(--sandy-btn); }
-.cat { --accent: var(--cat); --fill: var(--cat-fill); --tint: var(--cat-tint); --btn: var(--cat-btn); }
+.amber { --accent: var(--amber); --fill: var(--amber-fill); --tint: var(--amber-tint); --btn: var(--amber-btn); }
+.teal { --accent: var(--teal); --fill: var(--teal-fill); --tint: var(--teal-tint); --btn: var(--teal-btn); }
 .who { padding: 14px 14px 16px; border-radius: 20px; background: var(--tint); min-width: 0; }
 .who h2 { margin: 0; font-size: 1.625rem; line-height: 1.05; font-weight: 800; font-stretch: 85%; color: var(--accent); }
 .owner { margin: 2px 0 12px; font-size: .8125rem; color: var(--muted); }
@@ -95,10 +95,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .tug { margin-top: 10px; padding: 16px; border-radius: 20px; border: 1.5px solid var(--rule); }
 .tug-scores { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; font-weight: 700; }
 .tug-scores b { font-size: 2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.tug-scores .sandy b { color: var(--sandy); } .tug-scores .cat b { color: var(--cat); }
+.tug-scores b { color: var(--accent); }
 .rope { display: flex; gap: 3px; height: 12px; margin: 10px 0; border-radius: 99px; overflow: hidden; }
-.rope span { min-width: 6px; transition: flex-grow .4s ease; }
-.rope .s { background: var(--sandy-fill); } .rope .c { background: var(--cat-fill); }
+.rope span { min-width: 6px; background: var(--fill); transition: flex-grow .4s ease; }
 
 /* Log */
 .log-head { margin: 4px 0 16px; }
@@ -158,7 +157,7 @@ table.rec { width: 100%; border-collapse: collapse; font-variant-numeric: tabula
 .rec th, .rec td { padding: 10px 6px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
 .rec th:first-child, .rec td:first-child { text-align: left; color: var(--muted); font-weight: 500; white-space: normal; }
 .rec thead th { font-weight: 800; border-bottom-width: 2px; }
-.rec thead th.sandy { color: var(--sandy); } .rec thead th.cat { color: var(--cat); }
+.rec thead th { color: var(--accent, var(--ink)); }
 .rec td { font-weight: 700; }
 .consistency { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .consistency h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
@@ -196,6 +195,47 @@ table.rec { width: 100%; border-collapse: collapse; font-variant-numeric: tabula
 .ghost { border: 0; background: none; padding: 8px 10px; border-radius: 10px; font-size: .9375rem; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .spent { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; font-size: .875rem; color: var(--muted); }
 
+/* Editing habits and the shop */
+.edit-row { margin: 22px 0 0; }
+.edit-row .ghost { padding-left: 2px; }
+.text { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; }
+.text:focus { border-color: var(--fill); }
+label.field { justify-items: stretch; max-width: 420px; }
+.ed-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 8px; }
+.ed-row { display: flex; align-items: center; gap: 8px; }
+.ed-item { display: grid; gap: 8px; padding: 10px; border-radius: 16px; border: 1.5px solid var(--rule); background: var(--surface); }
+.ed-item .text { background: var(--paper); }
+.ed-item .ed-row { gap: 6px; }
+.ed-item .icon-in { width: 2.75rem; }
+.ed-item .num-in { width: 3.25rem; padding-left: 6px; padding-right: 6px; }
+.ed-item .icon-btn { width: 40px; }
+textarea.text { resize: vertical; min-height: 4.2em; line-height: 1.35; }
+.num-in { flex: none; width: 4.25rem; text-align: center; }
+.icon-in { flex: none; width: 3.25rem; padding: 8px 4px; text-align: center; font-size: 1.25rem; }
+.icon-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--muted); cursor: pointer; }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn:hover { background: var(--tint); color: var(--ink); }
+.ed-note { margin: 8px 0 0; }
+.ed-error { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--m-hungry); font-weight: 600; }
+.editor .save { margin-top: 18px; }
+
+/* Pebble's package (a one-off surprise) */
+.package { margin-bottom: 12px; padding: 14px 16px 16px; border-radius: 20px; background: var(--tint); border: 2px dashed var(--fill); }
+.package .row-split { align-items: center; }
+.pkg-head { display: flex; align-items: center; gap: 12px; }
+.pkg-icon { flex: none; font-size: 2.1rem; line-height: 1; }
+.pkg-title { margin: 0; font-size: 1.0625rem; font-weight: 800; color: var(--accent); }
+.package .save { margin-top: 12px; }
+.pkg-items { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.pkg-items li { display: flex; align-items: center; gap: 10px; }
+.pkg-items .ico { width: 38px; height: 38px; font-size: 1.25rem; background: var(--surface); }
+.letter { margin: 10px 2px 0; padding: 14px 16px; border-radius: 12px; background: #FFFDF5; color: #2B2420; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.1);
+  font-family: "Caveat", "Bradley Hand", "Segoe Print", cursive; font-weight: 600; font-size: clamp(1.1rem, 4.6vw, 1.4rem); line-height: 1.18; transform: rotate(-.6deg); }
+.letter p { margin: 0 0 .55em; }
+.letter .sig { margin: .3em 0 0; text-align: right; }
+.pkg-open { animation: pkg-pop .35s ease-out both; }
+@keyframes pkg-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+
 /* Tabs and toast */
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; gap: 6px;
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
@@ -217,6 +257,7 @@ table.rec { width: 100%; border-collapse: collapse; font-variant-numeric: tabula
 }
 @media (prefers-reduced-motion: reduce) {
   .toast, .rope span, .chev { transition: none; }
+  .pkg-open { animation: none; }
 }
 </style>
 </head>
@@ -229,21 +270,26 @@ table.rec { width: 100%; border-collapse: collapse; font-variant-numeric: tabula
   <p class="banner" id="banner" hidden></p>
 
   <section class="view" id="view-pets" aria-label="Pets">
+    <div class="package" id="package" hidden></div>
     <div class="scene" id="scene"></div>
     <div class="status" id="status"></div>
     <div class="tug" id="tug"></div>
   </section>
 
   <section class="view" id="view-log" aria-label="Log a day" hidden>
-    <h2 class="h log-head">Log a day</h2>
-    <div class="field"><span>Who’s logging</span><div class="seg" id="whoSeg"></div></div>
-    <div class="field"><span>Day</span><div class="seg" id="daySeg"></div><div class="cal" id="cal" hidden></div></div>
-    <ul class="habits" id="habitList"></ul>
-    <div class="save">
-      <button class="primary" id="saveBtn" type="button">Save day</button>
-      <span class="total" id="dayTotal"></span>
+    <div id="logMain">
+      <h2 class="h log-head">Log a day</h2>
+      <div class="field"><span>Who’s logging</span><div class="seg" id="whoSeg"></div></div>
+      <div class="field"><span>Day</span><div class="seg" id="daySeg"></div><div class="cal" id="cal" hidden></div></div>
+      <ul class="habits" id="habitList"></ul>
+      <div class="save">
+        <button class="primary" id="saveBtn" type="button">Save day</button>
+        <span class="total" id="dayTotal"></span>
+      </div>
+      <p class="fine save-note" id="saveNote"></p>
+      <p class="edit-row"><button type="button" class="ghost" data-ed-open="habits" id="editHabits">Edit habits and pet</button></p>
     </div>
-    <p class="fine save-note" id="saveNote"></p>
+    <div class="editor" id="habitEditor" hidden></div>
   </section>
 
   <section class="view" id="view-scores" aria-label="Scores" hidden>
@@ -254,12 +300,16 @@ table.rec { width: 100%; border-collapse: collapse; font-variant-numeric: tabula
   </section>
 
   <section class="view" id="view-shop" aria-label="Shop" hidden>
-    <h2 class="h log-head">The shop</h2>
-    <div class="field"><span>Who’s shopping</span><div class="seg" id="shopSeg"></div></div>
-    <div class="wallets" id="wallets"></div>
-    <p class="fine shop-rule" id="shopRule"></p>
-    <ul class="goods" id="goods"></ul>
-    <div class="block"><h2 class="h">Vouchers</h2><div id="vouchers"></div></div>
+    <div id="shopMain">
+      <h2 class="h log-head">The shop</h2>
+      <div class="field"><span>Who’s shopping</span><div class="seg" id="shopSeg"></div></div>
+      <div class="wallets" id="wallets"></div>
+      <p class="fine shop-rule" id="shopRule"></p>
+      <ul class="goods" id="goods"></ul>
+      <p class="edit-row"><button type="button" class="ghost" data-ed-open="shop">Edit the shop</button></p>
+      <div class="block"><h2 class="h">Vouchers</h2><div id="vouchers"></div></div>
+    </div>
+    <div class="editor" id="shopEditor" hidden></div>
   </section>
 </div>
 
@@ -325,6 +375,14 @@ const Pets = (() => {
   const bone = (x, y) => `<g fill="#F3E9D6" stroke="#B9A385" stroke-width="1.4"><circle cx="${x - 12}" cy="${y - 4}" r="4.5"/><circle cx="${x - 12}" cy="${y + 4}" r="4.5"/><circle cx="${x + 12}" cy="${y - 4}" r="4.5"/><circle cx="${x + 12}" cy="${y + 4}" r="4.5"/></g><rect x="${x - 12}" y="${y - 3.5}" width="24" height="7" fill="#F3E9D6"/><path d="M${x - 10} ${y - 3.5}H${x + 10}M${x - 10} ${y + 3.5}H${x + 10}" stroke="#B9A385" stroke-width="1.4"/>`;
   const fish = (x, y, c = "#E8944A") => `<path d="M${x + 8} ${y}l9-6.5v13z" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="11" ry="6.5" fill="${c}"/><path d="M${x - 1} ${y - 6}q3 6 0 12" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/><circle cx="${x - 5.5}" cy="${y - 1.5}" r="1.4" fill="${INK}"/>`;
   const pebble = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.5" fill="#9AA6AC"/><ellipse cx="${x - 2.5}" cy="${y - 2}" rx="2.6" ry="1.5" fill="#fff" opacity=".45"/>`;
+  // From the package: a little red digital clock counting the days down, and a flower to wear.
+  const clock = n => `<g transform="translate(119 125)">
+    <circle cx="-11" cy="-11" r="2.4" fill="#B83A30"/><circle cx="11" cy="-11" r="2.4" fill="#B83A30"/>
+    <rect x="-16" y="-10.5" width="32" height="21" rx="4.5" fill="#E8574A" stroke="#B83A30" stroke-width="1.2"/>
+    <rect x="-12.5" y="-7" width="25" height="13.5" rx="2" fill="#15181D"/>
+    ${n > 0 ? `<text x="0" y="3.7" text-anchor="middle" font-size="11" font-weight="700" fill="#7CFFA0" letter-spacing=".6" style="font-family:ui-monospace,Consolas,Menlo,monospace">${String(n).padStart(2, "0")}</text>`
+      : `<path d="${HEART}" transform="translate(0 -0.5) scale(.95)" fill="#FF7A9A"/>`}</g>`;
+  const bloom = (x, y) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-3.6" rx="2.7" ry="3.6" fill="#F28CB1" transform="rotate(${a})"/>`).join("")}<circle r="2.1" fill="#F4C542"/></g>`;
 
   /* ---- where the head ends up, so bubbles and hearts follow it ---- */
   function headAt(species, stage) {
@@ -439,11 +497,11 @@ const Pets = (() => {
   }
 
   /* ---- Otter, floating on its back ---- */
-  function otter(stage, mood) {
+  function otter(stage, mood, extras = {}) {
     const { s, h } = STAGE[stage];
     const sink = { sad: 3, droopy: 9 }[mood] || 0;
     const float = { thriving: [4, 1.4], happy: [2.5, 2.2], hungry: [1.5, 3], sad: [1, 3.6], droopy: [0.6, 4.2] }[mood];
-    const held = mood === "thriving" ? fish(113, 131) : mood === "happy" || stage >= 3 && mood !== "droopy" && mood !== "hungry" ? pebble(113, 134) : "";
+    const held = extras.clock !== undefined ? clock(extras.clock) : mood === "thriving" ? fish(113, 131) : mood === "happy" || stage >= 3 && mood !== "droopy" && mood !== "hungry" ? pebble(113, 134) : "";
     const E = [[64, 133], [84, 133]];
     const face = `${eyes(mood, E, 3.9)}${mood === "sad" ? brows(E) + tear(62, 138) : ""}${mood === "thriving" || mood === "happy" ? blush([[57, 148], [91, 148]]) : ""}${mouth(mood, 74, 149)}`;
     const hat = stage === 1
@@ -455,7 +513,7 @@ const Pets = (() => {
       <ellipse cx="74" cy="149" rx="16.5" ry="11" fill="${OTT.cream}"/>
       <g stroke="${OTT.whisker}" stroke-width="1.1" stroke-linecap="round" opacity=".9"><path d="M60 147.5L45 144.5M60 150.5L45 151.5M88 147.5L103 144.5M88 150.5L103 151.5"/></g>
       <ellipse cx="74" cy="142.5" rx="6.2" ry="4.3" fill="${OTT.nose}"/><ellipse cx="72.4" cy="141.4" rx="1.8" ry="1" fill="#fff" opacity=".6"/>
-      ${face}${hat}</g>`;
+      ${face}${hat}${extras.flower ? bloom(51, 117) : ""}</g>`;
     return `<g transform="translate(124 166) scale(${s * 1.12}) translate(-124 -166)"><g transform="translate(0 ${sink})"><g>${bob(float[0], float[1])}
       <ellipse cx="170" cy="144" rx="6" ry="11" transform="rotate(-24 170 144)" fill="${OTT.dark}"/><ellipse cx="184" cy="148" rx="6" ry="11" transform="rotate(-8 184 148)" fill="${OTT.dark}"/>
       <path d="M176 158C194 151 210 151 224 153C210 161 194 166 178 168Z" fill="${OTT.fur}"/>
@@ -465,7 +523,7 @@ const Pets = (() => {
   }
 
   function draw(species, stage, mood, opts = {}) {
-    const art = stage === 0 ? egg(species, opts.progress || 0) : species === "dog" ? dog(stage, mood) : otter(stage, mood);
+    const art = stage === 0 ? egg(species, opts.progress || 0) : species === "dog" ? dog(stage, mood) : otter(stage, mood, opts.extras);
     const scene = species === "dog" ? savanna() : river();
     const front = species === "otter" ? waterFront() : "";
     const extra = stage === 0 ? "" : overlays(species, stage, mood);
@@ -484,17 +542,19 @@ const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSRE8sRzU8vletU
 const FORM_POST_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeZIbSOAD24_vt1kDZLwTpsLihAyx7JZ9ZrSXyiwOgc-g61Iw/formResponse";
 const ENTRY = { who: "entry.1964647304", date: "entry.602429836", habits: "entry.1895740769" };
 
-// Your habits. pts = points for doing it on a given day.
+// The two of you. Names must match the "Who" options in the Google Form exactly.
+// Habits and pet names here are only where you start: both can be changed in the app
+// (Log tab, "Edit … habits and pet"), and those changes reach both phones through the sheet.
 // Keep both lists adding up to about the same total so it's a fair fight.
-// Renaming a habit? Put its old name in `was` so days logged under the old name still count towards it.
+// Renaming a habit here? Put its old name in `was` so days logged under the old name still count towards it.
 const PEOPLE = [
-  { name: "Sandy", pet: "dog", petName: "Kibo", weeklyTarget: 45, habits: [
+  { name: "Sandy", pet: "dog", petName: "Kibo", habits: [
     { name: "Meditate", pts: 4 },
     { name: "Bed by 11", pts: 2 },
     { name: "Journal", pts: 2 },
     { name: "Push-ups", pts: 2 },
   ] },
-  { name: "Cat", pet: "otter", petName: "Pebble", weeklyTarget: 45, habits: [
+  { name: "Cat", pet: "otter", petName: "Pebble", habits: [
     { name: "Read for 5 min", pts: 3 },
     { name: "Dead hang", pts: 2 },
     { name: "In bed by 10:30pm", pts: 1, was: ["In bed by 10:00pm"] },
@@ -504,12 +564,11 @@ const PEOPLE = [
 
 // Total points needed to reach each stage: egg, baby, young, grown, legend.
 const STAGE_POINTS = [0, 10, 150, 400, 900];
-const STAKES = "Loser of the week cooks Sunday dinner";
 
-// The shop. Whoever scores the most in a week banks credits to spend here.
-// cost = credits. {them} turns into the other person's name.
-// Change names, blurbs and prices freely, but leave an id alone once someone has bought it.
+// The shop's starting stock and the weekly stakes. Both can be changed in the app (Shop tab, "Edit the shop").
+// Whoever scores the most in a week banks credits to spend here. cost = credits. {them} turns into the other person's name.
 const CREDITS_PER_WIN = 1;
+const STAKES = "Loser of the week cooks Sunday dinner";
 const SHOP = [
   { id: "pint", icon: "🍺", name: "A pint at the pub", cost: 1, blurb: "{them} gets the round in. You pick the pub." },
   { id: "egg", icon: "🥚", name: "Pickled egg dare", cost: 1, blurb: "{them} eats a whole pickled egg while you watch. No spitting, no chaser." },
@@ -526,6 +585,27 @@ const SHOP = [
   { id: "mystery", icon: "🕵️", name: "Remote mystery activity", cost: 3, blurb: "{them} plans a surprise to do together from afar. No spoilers until it starts." },
   { id: "chore", icon: "🧹", name: "Chore amnesty", cost: 3, blurb: "Name a chore. It’s {them}’s for a whole week." },
 ];
+
+// A one-off surprise. Until the end of `until`, Pebble has a package for Cat on the Pets tab
+// (it shows whenever Cat is the person picked in Log or Shop). Opening it puts a flower on Pebble,
+// gives Pebble a clock counting the days down to `until`, and shows the letter. Each phone opens
+// its own copy, and the whole thing switches itself off after `until`. Blank lines split verses.
+const PACKAGE = {
+  to: "Cat",
+  until: "2026-12-13",
+  letter: [
+    "Your boyfriend loves you more than crabs,",
+    "So much so that sometimes it stabs.",
+    "To think of time apart from you",
+    "Is something he’d rather never do.",
+    "",
+    "So Pebble’s holding up a clock",
+    "That counts the days down, tock by tock,",
+    "And when it hits a great big zero,",
+    "In walks your crab-adoring hero.",
+  ],
+  signed: "Love, Sandy x",
+};
 
 /* ==================================================================== */
 
@@ -569,10 +649,13 @@ const weekOf = s => { const d = fromYmd(s); d.setDate(d.getDate() - (d.getDay() 
 const today = () => ymd(new Date());
 const fmt = (s, o) => fromYmd(s).toLocaleDateString("en-GB", o);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const theme = p => (p === PEOPLE[0] ? "sandy" : "cat");
+const theme = p => (p === PEOPLE[0] ? "amber" : "teal");
+// All the Habitat sites live on sandysocks.github.io and share the browser's storage, so each has its own key prefix.
+// This one keeps the original "habitat:" so phones hang on to anything already saved.
+const STORE = "habitat:";
 const store = {
-  get(k, d) { try { const v = localStorage.getItem("habitat:" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem("habitat:" + k, JSON.stringify(v)); } catch (e) { /* private mode: keep it in memory */ } },
+  get(k, d) { try { const v = localStorage.getItem(STORE + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(STORE + k, JSON.stringify(v)); } catch (e) { /* private mode: keep it in memory */ } },
 };
 
 /* ---------- habits travel through the form as "Name:3|Other:2" ---------- */
@@ -627,7 +710,7 @@ function rowsFromCSV(text) {
     const d = sheetDate(r[cDate]);
     if (!person || !d) return null;
     const ts = sheetDate(r[cTs]);
-    return { who: person.name, day: ymd(d), habits: decode(r[cHab], person), raw: (r[cHab] || "").trim(), ts: ts ? ts.getTime() : 0, order: i };
+    return { who: person.name, day: ymd(d), raw: (r[cHab] || "").trim(), ts: ts ? ts.getTime() : 0, order: i };
   }).filter(Boolean);
 }
 
@@ -641,7 +724,7 @@ function demoRows() {
       const day = addDays(t, -i);
       const rate = pi === 0 ? (i <= 4 ? 0.2 : 0.8) : 0.85;
       const done = p.habits.filter(() => rnd() < rate).map(h => ({ name: cleanName(h.name), pts: h.pts }));
-      rows.push({ who: p.name, day, habits: done, raw: encode(done), ts: fromYmd(day).getTime() + 72e6, order: rows.length });
+      rows.push({ who: p.name, day, raw: encode(done), ts: fromYmd(day).getTime() + 72e6, order: rows.length });
     }
   });
   return rows;
@@ -657,7 +740,7 @@ const state = {
   day: null, dayFor: null, cal: null, // cal = first of the month showing in the day picker, or null when it's shut
   picks: null, picksBase: null, picksKey: null, picksFrom: null, list: [], saved: null,
   view: "pets", loading: !DEMO, message: "",
-  confirm: null, busy: false,
+  confirm: null, busy: false, edit: null,
 };
 
 /* ---------- saves from this phone that the sheet hasn't caught up with ---------- */
@@ -685,13 +768,66 @@ function loadSheet(text) {
   const landed = state.local.filter(p => state.rows.filter(r => sameRow(r, p)).length > (p.seen || 0));
   // Once a save has landed, older saves of that same day from this phone are out of date too.
   state.local = state.local.filter(p => !landed.includes(p) &&
-    !landed.some(l => !isShop(l) && !isShop(p) && rowKey(l) === rowKey(p) && l.ts > p.ts));
+    !landed.some(l => isLog(l) && isLog(p) && rowKey(l) === rowKey(p) && l.ts > p.ts));
   store.set(LOCAL_KEY, state.local);
 }
+// The newest save of each person's day, with its habits read using that person's current list.
 function latestByDay() {
   const map = new Map();
-  allRows().forEach(r => { if (!isShop(r)) map.set(rowKey(r), r); });
+  allRows().forEach(r => { if (isLog(r)) map.set(rowKey(r), r); });
+  map.forEach((r, k) => map.set(k, { ...r, habits: decode(r.raw, PEOPLE.find(p => p.name === r.who)) }));
   return map;
+}
+
+/* ---------- habits, pet names and the shop can be changed in the app ---------- */
+// Changes go through the same form as everything else, as rows whose habits column starts
+// "set~habits~" (one person's pet name and habits, as JSON) or "set~shop~" (the stakes and
+// the shop's stock). The newest valid one of each wins; until there is one, the settings above apply.
+const isSetting = r => /^set~/i.test(r.raw || "");
+const isLog = r => !isShop(r) && !isSetting(r);
+const live = { shop: SHOP, stakes: STAKES };
+PEOPLE.forEach(p => { p.start = { petName: p.petName, habits: p.habits }; });
+function cleanHabits(list) {
+  if (!Array.isArray(list)) return null;
+  const out = [], names = new Set();
+  list.slice(0, 20).forEach(h => {
+    const name = String((h && h.name) || "").trim().slice(0, 60), pts = Math.round(Number(h && h.pts)), key = cleanName(name).toLowerCase();
+    if (!name || !(pts >= 1 && pts <= 20) || names.has(key)) return;
+    names.add(key);
+    const was = Array.isArray(h.was) ? h.was.map(w => String(w).trim().slice(0, 60)).filter(Boolean).slice(0, 10) : [];
+    out.push(was.length ? { name, pts, was } : { name, pts });
+  });
+  return out.length ? out : null;
+}
+function cleanShop(v) {
+  if (!v || !Array.isArray(v.items)) return null;
+  const items = v.items.slice(0, 40).map(g => ({
+    id: String((g && g.id) || "").replace(/[^\w-]/g, "").slice(0, 40),
+    icon: String((g && g.icon) || "").trim().slice(0, 8) || "🎁",
+    name: String((g && g.name) || "").trim().slice(0, 60),
+    cost: Math.round(Number(g && g.cost)),
+    blurb: String((g && g.blurb) || "").trim().slice(0, 200),
+  })).filter(g => g.id && g.name && g.cost >= 1 && g.cost <= 50);
+  return { items, stakes: String(v.stakes || "").trim().slice(0, 100) };
+}
+function applySettings(rows) {
+  const mine = {}; let shop = null;
+  rows.forEach(r => {
+    const m = /^set~(habits|shop)~([\s\S]+)$/.exec(r.raw || "");
+    if (!m) return;
+    let v; try { v = JSON.parse(m[2]); } catch (e) { return; }
+    if (m[1] === "habits") { const habits = cleanHabits(v && v.habits); if (habits) mine[r.who] = { habits, petName: String((v && v.pet) || "").trim().slice(0, 30) }; }
+    else { const s = cleanShop(v); if (s) shop = s; }
+  });
+  PEOPLE.forEach(p => {
+    const c = mine[p.name];
+    p.habits = c ? c.habits : p.start.habits;
+    p.petName = (c && c.petName) || p.start.petName;
+    // A good week is about 4½ full days' worth of points, whatever the habits are worth.
+    p.weeklyTarget = Math.round(p.habits.reduce((a, h) => a + h.pts, 0) * 4.5);
+  });
+  live.shop = shop ? shop.items : SHOP;
+  live.stakes = (shop && shop.stakes) || STAKES;
 }
 
 /* ---------- the shop ---------- */
@@ -763,7 +899,10 @@ function weeksWon(stats, t) {
 function petCard(s) {
   const sp = SPECIES[s.p.pet], egg = s.stage === 0;
   const toNext = s.next ? s.next - s.total : 0;
-  const note = egg ? `Something’s wriggling in there. ${plural(toNext, "more point")} to hatch.` : NOTES[s.p.pet][s.mood.key](esc(s.p.petName));
+  const t = today(), gifts = packageGifts(s.p, t);
+  const note = egg ? `Something’s wriggling in there. ${plural(toNext, "more point")} to hatch.`
+    : gifts ? `${esc(s.p.petName)}’s holding up the clock: ${gifts.clock > 0 ? packageWhen(t) : "today’s the day"}!`
+    : NOTES[s.p.pet][s.mood.key](esc(s.p.petName));
   const pct = Math.round(s.progress * 100);
   return `<article class="who ${theme(s.p)}">
     <h2>${esc(s.p.petName)}</h2>
@@ -782,19 +921,58 @@ function tugOfWar(stats, t) {
   const daysLeft = 6 - daysBetween(w, t);
   const lead = v[0] === v[1] ? "Neck and neck" : `${esc(stats[v[0] > v[1] ? 0 : 1].p.name)} leads by ${Math.abs(v[0] - v[1])}`;
   return `<div class="row-split"><h2 class="h">This week</h2><span class="fine">${daysLeft ? `${plural(daysLeft, "day")} to go` : "Last day"}</span></div>
-    <div class="tug-scores"><span class="sandy">${esc(stats[0].p.name)} <b>${v[0]}</b></span><span class="cat"><b>${v[1]}</b> ${esc(stats[1].p.name)}</span></div>
-    <div class="rope" aria-hidden="true"><span class="s" style="flex-grow:${left}"></span><span class="c" style="flex-grow:${1 - left}"></span></div>
-    <p class="fine">${lead}. ${esc(STAKES)}, and the winner banks ${plural(CREDITS_PER_WIN, "shop credit")}.</p>`;
+    <div class="tug-scores"><span class="${theme(stats[0].p)}">${esc(stats[0].p.name)} <b>${v[0]}</b></span><span class="${theme(stats[1].p)}"><b>${v[1]}</b> ${esc(stats[1].p.name)}</span></div>
+    <div class="rope" aria-hidden="true"><span class="${theme(stats[0].p)}" style="flex-grow:${left}"></span><span class="${theme(stats[1].p)}" style="flex-grow:${1 - left}"></span></div>
+    <p class="fine">${lead}. ${esc(live.stakes.replace(/[.!]+$/, ""))}, and the winner banks ${plural(CREDITS_PER_WIN, "shop credit")}.</p>`;
 }
 
 function renderPets(stats, t) {
   $("#scene").innerHTML = stats.map(s => {
     const sp = SPECIES[s.p.pet];
-    const label = `${s.p.petName}, ${sp.stages[s.stage]}, ${s.stage ? s.mood.label : "waiting to hatch"}`;
-    return `<div>${Pets.draw(s.p.pet, s.stage, s.mood.key, { progress: s.progress, label: esc(label) })}</div>`;
+    const gifts = packageGifts(s.p, t);
+    const label = `${s.p.petName}, ${sp.stages[s.stage]}, ${s.stage ? s.mood.label : "waiting to hatch"}${gifts ? `, wearing a flower and holding a clock that says ${packageWhen(t)}` : ""}`;
+    return `<div>${Pets.draw(s.p.pet, s.stage, s.mood.key, { progress: s.progress, label: esc(label), extras: gifts })}</div>`;
   }).join("");
   $("#status").innerHTML = stats.map(petCard).join("");
   $("#tug").innerHTML = tugOfWar(stats, t);
+  renderPackage(t);
+}
+
+/* ---------- Pebble's package: a one-off surprise that switches itself off after PACKAGE.until ---------- */
+// Each phone keeps its own copy: "new" until opened, then "open" (letter showing) or "shut".
+const packageLive = t => !!PACKAGE.until && t <= PACKAGE.until;
+const packageState = () => store.get("package", "new");
+const packageWhen = t => { const n = daysBetween(t, PACKAGE.until); return n > 0 ? `${plural(n, "day")} until ${fmt(PACKAGE.until, { day: "numeric", month: "long" })}` : "today’s the day"; };
+// Once opened on this phone, the pet wears the flower and holds the countdown clock.
+function packageGifts(p, t) {
+  if (p.name !== PACKAGE.to || !packageLive(t) || packageState() === "new") return undefined;
+  return { flower: true, clock: daysBetween(t, PACKAGE.until) };
+}
+function renderPackage(t) {
+  const box = $("#package"), who = PEOPLE.find(p => p.name === PACKAGE.to);
+  const live = !!who && packageLive(t) && me() === who;
+  box.hidden = !live;
+  if (!live) return;
+  const pet = esc(who.petName), n = daysBetween(t, PACKAGE.until), when = packageWhen(t);
+  const verses = PACKAGE.letter.join("\n").split(/\n\s*\n/).map(v => `<p>${v.split("\n").map(esc).join("<br>")}</p>`).join("");
+  box.className = "package " + theme(who);
+  const st = packageState();
+  if (st === "new") {
+    box.innerHTML = `<div class="pkg-head"><span class="pkg-icon" aria-hidden="true">📦</span>
+      <div><p class="pkg-title">${pet} found a package!</p><p class="fine">It’s addressed to ${esc(who.name)}. What could be inside?</p></div></div>
+      <div class="save"><button type="button" class="primary" data-pkg="open">Open it</button></div>`;
+  } else if (st === "open") {
+    // Only pop in when it's just been opened, not every time the page redraws.
+    box.innerHTML = `<div${state.pkgPop ? ' class="pkg-open"' : ""}><div class="row-split"><p class="pkg-title">Inside ${pet}’s package</p><button type="button" class="ghost" data-pkg="shut">Close</button></div>
+      <ul class="pkg-items">
+        <li><span class="ico" aria-hidden="true">🌸</span><span class="what"><b>A flower</b><span class="fine">${pet}’s wearing it already.</span></span></li>
+        <li><span class="ico" aria-hidden="true">⏰</span><span class="what"><b>A digital clock</b><span class="fine">${n > 0 ? `${pet}’s holding it up, counting down: ${when}.` : "It’s hit zero. Today’s the day!"}</span></span></li>
+        <li><span class="ico" aria-hidden="true">💌</span><span class="what"><b>A letter</b></span></li>
+      </ul>
+      <div class="letter">${verses}${PACKAGE.signed ? `<p class="sig">${esc(PACKAGE.signed)}</p>` : ""}</div></div>`;
+  } else {
+    box.innerHTML = `<div class="row-split"><b>⏰ ${n > 0 ? when.charAt(0).toUpperCase() + when.slice(1) : "Today’s the day!"}</b><button type="button" class="ghost" data-pkg="open">Read the letter</button></div>`;
+  }
 }
 
 const CHECK = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>`;
@@ -825,11 +1003,13 @@ function renderLog(latest, t) {
   const logged = new Map((saved ? saved.habits : []).map(h => [h.name, h.pts]));
   state.list = p.habits.map(h => { const key = cleanName(h.name); return { key, name: h.name, pts: logged.has(key) ? logged.get(key) : h.pts }; });
   logged.forEach((pts, key) => { if (!state.list.some(x => x.key === key)) state.list.push({ key, name: key, pts, old: true }); });
-  $("#view-log").className = "view " + theme(p);
+  const editing = state.edit && state.edit.kind === "habits" && PEOPLE.find(x => x.name === state.edit.who);
+  $("#view-log").className = "view " + theme(editing || p);
   $("#whoSeg").innerHTML = PEOPLE.map(x => `<button type="button" class="${theme(x)}" data-who="${esc(x.name)}" aria-pressed="${x === p}">${esc(x.name)}</button>`).join("");
   renderDays(p, latest, t);
   $("#habitList").innerHTML = state.list.map(h => `<li><button type="button" class="habit" data-h="${esc(h.key)}" aria-pressed="${state.picks.has(h.key)}"><span class="box">${CHECK}</span><span class="name">${esc(h.name)}${h.old ? `<span class="fine old">No longer on the list</span>` : ""}</span><span class="pts">+${h.pts}</span></button></li>`).join("");
   updateFooter();
+  $("#editHabits").textContent = `Edit ${p.name}’s habits and pet`;
 }
 function renderDays(p, latest, t) {
   const y = addDays(t, -1), other = state.day !== t && state.day !== y;
@@ -938,15 +1118,15 @@ function renderShop(wallets, vouchers) {
     <p class="fine num">${plural(w.won, "week")} won, ${w.spent} spent</p>
   </article>`).join("");
   $("#shopRule").textContent = `Score the most points in a week and you bank ${plural(CREDITS_PER_WIN, "credit")} when it ends. A tied week pays nobody.`;
-  $("#goods").innerHTML = SHOP.map(g => {
+  $("#goods").innerHTML = live.shop.length ? live.shop.map(g => {
     const key = "buy:" + g.id;
-    return `<li class="good"><span class="ico" aria-hidden="true">${g.icon}</span>
+    return `<li class="good"><span class="ico" aria-hidden="true">${esc(g.icon)}</span>
       <span class="what"><b>${esc(g.name)}</b><span class="fine">${esc(g.blurb.replace(/\{them\}/g, them.name))}</span></span>
       <span class="buy"><span class="price">${plural(g.cost, "credit")}</span>
       <button type="button" class="primary small" data-act="${esc(key)}"${g.cost > mine.left ? " disabled" : ""}>${state.confirm === key ? "Confirm" : "Buy"}</button></span></li>`;
-  }).join("");
+  }).join("") : `<li class="fine">The shop’s empty. Stock it with “Edit the shop”.</li>`;
 
-  const icon = v => (SHOP.find(g => g.id === v.item) || { icon: "🎟️" }).icon;
+  const icon = v => esc((live.shop.find(g => g.id === v.item) || { icon: "🎟️" }).icon);
   const when = d => fmt(d, { day: "numeric", month: "short" });
   const owner = v => PEOPLE.find(x => x.name === v.who) || p;
   const open = vouchers.filter(v => v.status === "open").sort((a, b) => (a.who !== p.name) - (b.who !== p.name));
@@ -964,6 +1144,7 @@ function renderShop(wallets, vouchers) {
 }
 
 function render() {
+  applySettings(allRows());
   const t = today(), latest = latestByDay();
   const stats = PEOPLE.map(p => statsFor(p, latest, t));
   const vouchers = ledger(), wallets = walletsFor(stats, t, vouchers);
@@ -1031,7 +1212,7 @@ async function shopAct(key, btn) {
   const p = me(), them = PEOPLE.find(x => x !== p), t = today(), tidy = s => String(s).replace(/~/g, "-");
   let raw, done;
   if (act === "buy") {
-    const g = SHOP.find(x => x.id === id);
+    const g = live.shop.find(x => x.id === id);
     if (!g) { render(); return; }
     const voucher = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     raw = ["shop", "buy", voucher, g.cost, tidy(g.id), tidy(g.name)].join("~");
@@ -1045,6 +1226,115 @@ async function shopAct(key, btn) {
   state.busy = false;
   if (sent) { remember({ who: p.name, day: t, habits: [], raw, ts: Date.now() }); toast(done); }
   render();
+}
+
+/* ---------- editing habits and the shop ---------- */
+// The editor is drawn when it opens and again only when a row is added or removed,
+// so the regular refreshes never wipe out what someone is halfway through typing.
+const TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`;
+const slug = s => (String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "item") + "-" + Math.random().toString(36).slice(2, 6);
+const dayWorth = rows => rows.reduce((a, r) => a + (Math.round(Number(r.pts)) || 0), 0);
+
+function openEditor(kind) {
+  const p = me();
+  state.edit = kind === "habits"
+    ? { kind, who: p.name, pet: p.petName, rows: p.habits.map(h => ({ name: h.name, pts: h.pts, orig: h.name, was: h.was || [] })), error: "" }
+    : { kind, stakes: live.stakes, rows: live.shop.map(g => ({ ...g })), error: "" };
+  drawEditor();
+  window.scrollTo(0, 0);
+}
+function closeEditor() { state.edit = null; drawEditor(); render(); }
+function drawEditor() {
+  const e = state.edit, habits = !!e && e.kind === "habits", shop = !!e && e.kind === "shop";
+  $("#logMain").hidden = habits; $("#habitEditor").hidden = !habits;
+  $("#shopMain").hidden = shop; $("#shopEditor").hidden = !shop;
+  $("#habitEditor").innerHTML = habits ? habitEditor(e) : "";
+  $("#shopEditor").innerHTML = shop ? shopEditor(e) : "";
+}
+function worthNote(e) {
+  const other = PEOPLE.find(x => x.name !== e.who);
+  return `A full day is worth ${plural(dayWorth(e.rows), "point")}. ${other.name}’s is worth ${dayWorth(other.habits)}.`;
+}
+function habitEditor(e) {
+  const p = PEOPLE.find(x => x.name === e.who);
+  return `<h2 class="h log-head">Edit ${esc(p.name)}’s habits and pet</h2>
+    <label class="field"><span>Pet’s name</span><input class="text" data-ed-field="pet" value="${esc(e.pet)}" maxlength="30" autocomplete="off"></label>
+    <div class="field"><span>Habits and their points</span></div>
+    <ul class="ed-list">${e.rows.map((r, i) => `<li class="ed-row">
+      <input class="text" data-ed-field="name" data-i="${i}" value="${esc(r.name)}" maxlength="60" placeholder="New habit" aria-label="Habit ${i + 1}" autocomplete="off">
+      <input class="text num-in" type="number" inputmode="numeric" min="1" max="20" step="1" data-ed-field="pts" data-i="${i}" value="${esc(r.pts)}" aria-label="Points for habit ${i + 1}">
+      <button type="button" class="icon-btn" data-ed="del" data-i="${i}" aria-label="Remove ${esc(r.name || "this habit")}">${TRASH}</button>
+    </li>`).join("")}</ul>
+    <button type="button" class="ghost" data-ed="add">Add a habit</button>
+    <p class="fine ed-note" id="edWorth">${esc(worthNote(e))}</p>
+    ${e.error ? `<p class="ed-error" role="alert">${esc(e.error)}</p>` : ""}
+    <div class="save"><button type="button" class="primary" data-ed="save">Save</button><button type="button" class="ghost" data-ed="cancel">Cancel</button></div>
+    <p class="fine save-note">Days already logged keep the points they were logged with, and a renamed habit keeps its history.</p>`;
+}
+function shopEditor(e) {
+  return `<h2 class="h log-head">Edit the shop</h2>
+    <label class="field"><span>Weekly stakes</span><input class="text" data-ed-field="stakes" value="${esc(e.stakes)}" maxlength="100" autocomplete="off"></label>
+    <div class="field"><span>What’s for sale</span></div>
+    <ul class="ed-list">${e.rows.map((g, i) => `<li class="ed-item">
+      <div class="ed-row">
+        <input class="text icon-in" data-ed-field="icon" data-i="${i}" value="${esc(g.icon)}" maxlength="8" aria-label="Emoji for item ${i + 1}" autocomplete="off">
+        <input class="text" data-ed-field="name" data-i="${i}" value="${esc(g.name)}" maxlength="60" placeholder="New item" aria-label="Item ${i + 1}" autocomplete="off">
+        <input class="text num-in" type="number" inputmode="numeric" min="1" max="50" step="1" data-ed-field="cost" data-i="${i}" value="${esc(g.cost)}" aria-label="Credits for item ${i + 1}">
+        <button type="button" class="icon-btn" data-ed="del" data-i="${i}" aria-label="Remove ${esc(g.name || "this item")}">${TRASH}</button>
+      </div>
+      <textarea class="text" data-ed-field="blurb" data-i="${i}" rows="2" maxlength="200" placeholder="What it gets you" aria-label="What item ${i + 1} gets you">${esc(g.blurb)}</textarea>
+    </li>`).join("")}</ul>
+    <button type="button" class="ghost" data-ed="add">Add an item</button>
+    <p class="fine ed-note">The number is the price in credits. Write {them} and it shows the other person’s name. Vouchers already bought aren’t affected.</p>
+    ${e.error ? `<p class="ed-error" role="alert">${esc(e.error)}</p>` : ""}
+    <div class="save"><button type="button" class="primary" data-ed="save">Save</button><button type="button" class="ghost" data-ed="cancel">Cancel</button></div>`;
+}
+function editorAction(act, i) {
+  const e = state.edit;
+  if (!e) return;
+  if (act === "cancel") { closeEditor(); return; }
+  if (act === "save") { saveEditor(); return; }
+  if (act === "add") e.rows.push(e.kind === "habits" ? { name: "", pts: 1, orig: "", was: [] } : { id: "", icon: "🎁", name: "", cost: 1, blurb: "" });
+  if (act === "del") e.rows.splice(i, 1);
+  e.error = "";
+  drawEditor();
+  if (act === "add") { const names = document.querySelectorAll(`#${e.kind === "habits" ? "habitEditor" : "shopEditor"} [data-ed-field="name"]`); names[names.length - 1].focus(); }
+}
+async function saveEditor() {
+  const e = state.edit, fail = msg => { e.error = msg; drawEditor(); };
+  let who, raw, done;
+  if (e.kind === "habits") {
+    const p = PEOPLE.find(x => x.name === e.who);
+    const rows = e.rows.map(r => ({ ...r, name: String(r.name).trim(), pts: Number(r.pts) }));
+    if (!rows.length) return fail("Keep at least one habit.");
+    if (rows.some(r => !r.name)) return fail("Give every habit a name, or remove the empty one.");
+    if (rows.some(r => !Number.isInteger(r.pts) || r.pts < 1 || r.pts > 20)) return fail("Points need to be whole numbers from 1 to 20.");
+    const keys = rows.map(r => cleanName(r.name).toLowerCase()), twin = keys.findIndex((k, j) => keys.indexOf(k) !== j);
+    if (twin >= 0) return fail(`There are two habits called “${rows[twin].name}”.`);
+    const habits = rows.map(r => {
+      // Remember old names, so days logged before a rename still count towards the habit.
+      const was = (r.orig && cleanName(r.orig) !== cleanName(r.name) ? [...r.was, r.orig] : r.was).filter(w => cleanName(w) !== cleanName(r.name));
+      return was.length ? { name: r.name, pts: r.pts, was } : { name: r.name, pts: r.pts };
+    });
+    who = p.name;
+    raw = "set~habits~" + JSON.stringify({ pet: String(e.pet).trim().slice(0, 30) || p.start.petName, habits });
+    done = `Saved. ${p.name}’s habits are updated.`;
+  } else {
+    const rows = e.rows.map(g => ({ ...g, name: String(g.name).trim(), cost: Number(g.cost), icon: String(g.icon).trim() || "🎁", blurb: String(g.blurb).trim() }));
+    if (rows.some(g => !g.name)) return fail("Give every item a name, or remove the empty one.");
+    if (rows.some(g => !Number.isInteger(g.cost) || g.cost < 1 || g.cost > 50)) return fail("Prices need to be whole numbers of credits, from 1 to 50.");
+    const items = rows.map(g => ({ id: g.id || slug(g.name), icon: g.icon, name: g.name, cost: g.cost, blurb: g.blurb }));
+    who = me().name;
+    raw = "set~shop~" + JSON.stringify({ stakes: String(e.stakes).trim().slice(0, 100) || STAKES, items });
+    done = "Saved. The shop is updated.";
+  }
+  const btn = document.querySelector('[data-ed="save"]');
+  btn.disabled = true;
+  const sent = await send(who, today(), raw);
+  btn.disabled = false;
+  if (!sent) return;
+  remember({ who, day: today(), raw, ts: Date.now() });
+  state.edit = null; drawEditor(); render(); toast(done);
 }
 
 /* ---------- loading from Google Sheets ---------- */
@@ -1088,6 +1378,9 @@ document.addEventListener("click", e => {
     if (b.dataset.view) show(b.dataset.view, true);
     else if (b.dataset.who) { state.me = b.dataset.who; store.set("me", state.me); state.confirm = null; render(); }
     else if (b.dataset.act) shopAct(b.dataset.act, b);
+    else if (b.dataset.edOpen) openEditor(b.dataset.edOpen);
+    else if (b.dataset.pkg) { store.set("package", b.dataset.pkg); state.pkgPop = b.dataset.pkg === "open"; render(); state.pkgPop = false; }
+    else if (b.dataset.ed) editorAction(b.dataset.ed, Number(b.dataset.i));
     else if (b.dataset.day) {
       const fromCalendar = !!b.closest("#cal");
       pickDay(b.dataset.day);
@@ -1104,6 +1397,13 @@ document.addEventListener("click", e => {
   }
   // A tap anywhere else shuts the day picker.
   if (state.cal && !nearDays) { state.cal = null; render(); }
+});
+document.addEventListener("input", e => {
+  const f = e.target.dataset && e.target.dataset.edField, ed = state.edit;
+  if (!f || !ed) return;
+  if (f === "pet" || f === "stakes") ed[f] = e.target.value;
+  else if (ed.rows[Number(e.target.dataset.i)]) ed.rows[Number(e.target.dataset.i)][f] = e.target.value;
+  if (f === "pts") $("#edWorth").textContent = worthNote(ed);
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && state.cal) { state.cal = null; render(); $("#daySeg .cal-toggle").focus(); }
