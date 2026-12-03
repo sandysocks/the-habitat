@@ -13,15 +13,35 @@ const CSV_URL = "https://docs.google.com/spreadsheets/d/1V_zhTWqKJFHvPcw3MjZU7mL
 const FORM_POST_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfGxcZRpDVPuUG-2q2uBBOmvadColaoT5MXB60hsslMhKsAhw/formResponse";
 const ENTRY = { who: "entry.1347132005", date: "entry.22024408", status: "entry.1663218690" };
 
+// Names must match the "Who" answers in the form exactly. pet is "badger" or "squirrel".
 const TWINS = [
-  { name: "Cat", key: "cat" },
-  { name: "Meg", key: "meg" },
+  { name: "Cat", key: "cat", pet: "badger", petName: "Bryn" },
+  { name: "Meg", key: "meg", pet: "squirrel", petName: "Nutmeg" },
 ];
 const HABIT = "Take 5 min to reply";
-const STAKE = 20;   // pounds the other one takes out of the joint account each day you miss
+const STAKE = 5;    // pounds the other one takes out of the joint account each day you miss
 const START = "";   // first day of the bet, like "2026-11-30". Blank = the first day anyone logs.
 
+// The pets. Every day you reply earns your pet POINTS. Pets hatch and grow as the points add up
+// (STAGE_POINTS: egg, baby, young, grown, legend, the same pace as the other Habitat sites),
+// and their mood follows the last 7 days: reply on MOOD_DAYS of them and they're thriving.
+const POINTS = 10;
+const STAGE_POINTS = [0, 10, 150, 400, 900];
+const MOOD_DAYS = 6;
+
 /* ==================================================================== */
+
+const SPECIES = {
+  badger: { kind: "badger", latin: "Meles meles", stages: ["Egg", "Cub", "Snuffler", "Digger", "Sett boss"] },
+  squirrel: { kind: "red squirrel", latin: "Sciurus vulgaris", stages: ["Egg", "Kit", "Scamperer", "Nut hoarder", "Branch manager"] },
+};
+const MOODS = [
+  { key: "thriving", min: 1, label: "Thriving" },
+  { key: "happy", min: 0.7, label: "Happy" },
+  { key: "hungry", min: 0.4, label: "Peckish" },
+  { key: "sad", min: 0.15, label: "Sad" },
+  { key: "droopy", min: -1, label: "Droopy" },
+];
 
 /* ---------- small helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -98,8 +118,8 @@ function demoRows() {
     TWINS.forEach((p, k) => add(p.name, day, rnd() < (k ? 0.8 : 0.85) ? "done" : "missed"));
   }
   add(TWINS[0].name, t, "done", Date.now() - 36e5);
-  add(TWINS[0].name, addDays(t, -12), "took~demo1~20");
-  add(TWINS[1].name, addDays(t, -12), "took~demo2~20");
+  add(TWINS[0].name, addDays(t, -12), "took~demo1~15");
+  add(TWINS[1].name, addDays(t, -12), "took~demo2~10");
   return rows;
 }
 
@@ -158,13 +178,17 @@ const statusOf = (res, p, d) => (res.day.get(p.name + "|" + d) || {}).raw || nul
 function crunch(res, t) {
   const logged = [...res.day.values()].map(r => r.day).sort();
   const first = START || (logged[0] && logged[0] < t ? logged[0] : t);
-  const S = TWINS.map(p => ({ p, done: 0, missed: 0, unlogged: [], earned: 0, taken: 0, streak: 0, best: 0, weeks: {}, weekMiss: {}, won: 0 }));
-  const trail = [];
+  const S = TWINS.map(p => ({ p, done: 0, missed: 0, unlogged: [], earned: 0, taken: 0, streak: 0, best: 0, weeks: {}, weekMiss: {}, won: 0, firstDone: null, week7: 0 }));
+  const trail = [], recent = addDays(t, -6);
   for (let d = first; d <= t; d = addDays(d, 1)) {
     const v = TWINS.map(p => statusOf(res, p, d)), w = weekOf(d);
     v.forEach((x, i) => {
       const s = S[i];
-      if (x === "done") { s.done++; s.weeks[w] = (s.weeks[w] || 0) + 1; }
+      if (x === "done") {
+        s.done++; s.weeks[w] = (s.weeks[w] || 0) + 1;
+        if (!s.firstDone) s.firstDone = d;
+        if (d >= recent) s.week7 += POINTS;
+      }
       else if (x === "missed") { s.missed++; s.weekMiss[w] = (s.weekMiss[w] || 0) + 1; }
       else if (d < t) s.unlogged.push(d);
     });
@@ -180,6 +204,15 @@ function crunch(res, t) {
     if (st(t) !== "missed") for (let d = st(t) === "done" ? t : addDays(t, -1); d >= first && st(d) === "done"; d = addDays(d, -1)) s.streak++;
     let run = 0;
     for (let d = first; d <= t; d = addDays(d, 1)) { run = st(d) === "done" ? run + 1 : 0; s.best = Math.max(s.best, run); }
+    // The pet: points add up into growth, and the last 7 days set the mood. In the first week
+    // the target shrinks to fit (in whole replies), so a brand-new pet isn't sulking about days before it hatched.
+    s.points = s.done * POINTS;
+    s.target = Math.ceil(MOOD_DAYS * (s.firstDone ? Math.min(7, daysBetween(s.firstDone, t) + 1) : 7) / 7) * POINTS;
+    s.mood = MOODS.find(m => s.week7 / s.target >= m.min);
+    s.stage = 0;
+    STAGE_POINTS.forEach((v, i) => { if (s.points >= v) s.stage = i; });
+    s.next = STAGE_POINTS[s.stage + 1];
+    s.progress = s.next ? (s.points - STAGE_POINTS[s.stage]) / (s.next - STAGE_POINTS[s.stage]) : 1;
   });
   res.transfers.forEach(x => {
     const i = TWINS.findIndex(p => p.name === x.who);

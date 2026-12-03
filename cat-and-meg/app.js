@@ -6,6 +6,23 @@ const dayName = (d, t) => d === t ? "today" : d === addDays(t, -1) ? "yesterday"
 const short = d => fmt(d, { weekday: "short", day: "numeric", month: "short" });
 const word = x => x === "done" ? "replied" : x === "missed" ? "missed" : "not logged";
 
+const NOTES = {
+  badger: {
+    thriving: n => `${n}’s doing the badger war dance.`,
+    happy: n => `${n}’s snuffling about for worms, very content.`,
+    hungry: n => `${n}’s dreaming of earthworms.`,
+    sad: n => `${n}’s sat by the sett looking glum.`,
+    droopy: n => `${n}’s flat out by the sett. A reply would rouse them.`,
+  },
+  squirrel: {
+    thriving: n => `${n}’s doing laps of the pine with a hazelnut.`,
+    happy: n => `${n}’s nibbling a hazelnut, tail up.`,
+    hungry: n => `${n}’s forgotten where the nuts are buried.`,
+    sad: n => `${n}’s tail has gone all flat.`,
+    droopy: n => `${n}’s barely hanging on. Reply to someone, quick.`,
+  },
+};
+
 function verdict(res, d, t) {
   const v = TWINS.map(p => statusOf(res, p, d)), n = TWINS.map(p => esc(p.name)), on = d === t ? "today" : "that day";
   if (v[0] === "done" && v[1] === "done") return `Both replied ${on}. No money moves. Chwarae teg.`;
@@ -18,8 +35,8 @@ function verdict(res, d, t) {
 function taunt(C, t) {
   const s = standings(C.S, weekOf(t)), lines = [];
   if (s.lead >= 0) {
-    const L = TWINS[s.lead].name, O = TWINS[1 - s.lead].name;
-    lines.push(`${L}’s ahead this week. ${O}, your phone does work, you know.`, `${O}, ${L} is already spending your ${gbp(STAKE)}.`, `Podium check: ${L} on top, ${O} fuming.`);
+    const L = TWINS[s.lead], O = TWINS[1 - s.lead];
+    lines.push(`${L.name}’s ahead this week. ${O.name}, your phone does work, you know.`, `${O.name}, ${L.name} is already spending your ${gbp(STAKE)}.`, `${L.petName}’s showing off. ${O.petName} is fuming.`);
   } else lines.push("Dead level. Somebody blink.", "Identical twins, identical scores. Typical.", "All square. The joint account is nervous.");
   C.S.forEach(x => { if (x.streak >= 3) lines.push(`${x.p.name}’s on a ${x.streak}-day streak. Insufferable.`); });
   const h = [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); // same line all day
@@ -31,7 +48,7 @@ function renderToday(res, C, t) {
   if (!state.day || state.day > t || state.dayFor !== t) { state.day = t; state.dayFor = t; }
   const d = state.day, w0 = weekOf(d), when = dayName(d, t), dis = state.busy ? " disabled" : "";
   $("#bet").innerHTML = `<p class="eyebrow">The bet</p><h2 class="habit-name">${esc(HABIT)}</h2>
-    <p class="fine">Each day one of you misses, the other takes ${gbp(STAKE)} out of the joint account.${C.started ? "" : ` Starts ${fmt(START, { weekday: "long", day: "numeric", month: "long" })}.`}</p>`;
+    <p class="fine">Each day one of you misses, the other takes ${gbp(STAKE)} out of the joint account. Every day you reply earns your pet ${POINTS} points.${C.started ? "" : ` Starts ${fmt(START, { weekday: "long", day: "numeric", month: "long" })}.`}</p>`;
 
   const cells = Array.from({ length: 7 }, (_, i) => addDays(w0, i)).map(x => {
     const marks = TWINS.map(p => `<i class="m ${p.key} ${statusOf(res, p, x) || "none"}"></i>`).join("");
@@ -70,46 +87,71 @@ function renderToday(res, C, t) {
 
   $("#taunt").textContent = taunt(C, t);
   const s = standings(C.S, weekOf(t));
-  $("#mini").innerHTML = `<span>This week <b>${TWINS.map((p, i) => `<span style="color:var(--${p.key})">${s.v[i]}</span>`).join(" – ")}</b></span><span class="go">See the podium →</span>`;
+  $("#mini").innerHTML = `<span>This week <b>${TWINS.map((p, i) => `<span style="color:var(--${p.key})">${s.v[i] * POINTS}</span>`).join(" – ")}</b> pts</span><span class="go">See the pets →</span>`;
+}
+
+/* ---------- the pets ---------- */
+function petCard(s) {
+  const p = s.p, sp = SPECIES[p.pet], egg = s.stage === 0, toNext = s.next ? s.next - s.points : 0;
+  const replies = Math.ceil(toNext / POINTS);
+  const note = egg ? `Something’s wriggling in there. ${replies === 1 ? "One reply and it hatches." : `${replies} more replies to hatch.`}`
+    : NOTES[p.pet][s.mood.key](esc(p.petName));
+  const pct = Math.round(s.progress * 100);
+  return `<article class="who ${p.key}">
+    <h2>${esc(p.petName)}</h2>
+    <p class="owner">${esc(p.name)}’s <i>${sp.latin}</i></p>
+    <div class="row-split"><span class="stage">${sp.stages[s.stage]}</span><span class="num fine">${s.points} pts</span></div>
+    <div class="meter" role="progressbar" aria-label="Growth to next stage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
+    <p class="fine">${s.next ? `${toNext} more to ${sp.stages[s.stage + 1]}` : "Fully grown"}</p>
+    <p class="mood"><span class="dot" style="--mood:var(--m-${egg ? "droopy" : s.mood.key})"></span>${egg ? "Waiting to hatch" : s.mood.label}</p>
+    <p class="fine num">${s.week7} of ${Math.round(s.target)} pts in the last 7 days</p>
+    <p class="note">${note}</p>
+  </article>`;
+}
+function tugOfWar(C, t) {
+  const w = weekOf(t), s = standings(C.S, w), v = s.v.map(x => x * POINTS);
+  const daysLeft = 6 - daysBetween(w, t), sum = v[0] + v[1], left = sum ? v[0] / sum : 0.5;
+  const lead = s.lead < 0 ? "Level pegging" : `${esc(TWINS[s.lead].name)} leads ${s.onMisses ? "on fewer misses" : `by ${Math.abs(v[0] - v[1])} pts`}`;
+  const lw = addDays(w, -7);
+  let last = "";
+  if (C.started && lw >= weekOf(C.first)) {
+    const p = standings(C.S, lw), pv = p.v.map(x => x * POINTS);
+    last = p.lead < 0 ? ` Last week was a draw, ${pv[0]}–${pv[1]}.` : ` Last week: ${esc(TWINS[p.lead].name)} won ${pv[p.lead]}–${pv[1 - p.lead]}.`;
+  }
+  return `<div class="row-split"><h2 class="h">This week so far</h2><span class="fine">${daysLeft ? `${plural(daysLeft, "day")} to go` : "Last day"}</span></div>
+    <div class="tug-scores">${TWINS.map((p, i) => i ? `<span class="${p.key}"><b>${v[i]}</b> ${esc(p.name)}</span>` : `<span class="${p.key}">${esc(p.name)} <b>${v[i]}</b></span>`).join("")}</div>
+    <div class="rope" aria-hidden="true"><span class="${TWINS[0].key}" style="flex-grow:${left}"></span><span class="${TWINS[1].key}" style="flex-grow:${1 - left}"></span></div>
+    <p class="fine">${lead}. Most points, Monday to Sunday, wins the week.${last}</p>`;
+}
+let lastScene = "";
+function renderPets(C, t) {
+  // Only redraw the scene when it changes, so the animations don't restart on every tap.
+  const label = C.S.map(s => `${s.p.petName} the ${SPECIES[s.p.pet].kind}, ${s.stage ? `${SPECIES[s.p.pet].stages[s.stage]}, ${s.mood.label.toLowerCase()}` : "still an egg"}`).join(". ");
+  const svg = Pets.scene(C.S.map(s => ({ species: s.p.pet, stage: s.stage, mood: s.mood.key, progress: s.progress })), esc(label));
+  if (svg !== lastScene) { $("#scene").innerHTML = svg; lastScene = svg; }
+  $("#status").innerHTML = C.S.map(petCard).join("");
+  $("#tug").innerHTML = tugOfWar(C, t);
 }
 
 function weekChart(C, t) {
   const cur = weekOf(t), weeks = [];
   for (let i = 7; i >= 0; i--) { const w = addDays(cur, -7 * i); if (i === 0 || w >= weekOf(C.first)) weeks.push(w); }
-  const W = 640, H = 230, top = 26, base = H - 34, gw = W / weeks.length, bw = Math.min(30, gw / 3.2), max = 7;
+  const W = 640, H = 230, top = 26, base = H - 34, gw = W / weeks.length, bw = Math.min(30, gw / 3.2), max = 7 * POINTS;
   let svg = `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--rule)" stroke-width="2"/>`;
   weeks.forEach((w, i) => {
     C.S.forEach((s, j) => {
-      const v = s.weeks[w] || 0, h = (v / max) * (base - top), x = gw * i + gw / 2 + (j ? 2 : -bw - 2);
+      const v = (s.weeks[w] || 0) * POINTS, h = (v / max) * (base - top), x = gw * i + gw / 2 + (j ? 2 : -bw - 2);
       svg += `<rect x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="var(--${s.p.key}-fill)"/>`;
       if (v) svg += `<text x="${(x + bw / 2).toFixed(1)}" y="${(base - h - 7).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="700">${v}</text>`;
     });
     svg += `<text x="${(gw * i + gw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="21">${w === cur ? (weeks.length > 5 ? "Now" : "This week") : fmt(w, { day: "numeric", month: "short" })}</text>`;
   });
   return `<div class="legend">${C.S.map(s => `<span class="${s.p.key}">${esc(s.p.name)}</span>`).join("")}</div>
-    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Days replied each week for the last ${plural(weeks.length, "week")}">${svg}</svg>`;
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Points each week for the last ${plural(weeks.length, "week")}">${svg}</svg>`;
 }
 
-let lastScene = "";
 function renderScores(res, C, t) {
-  const w = weekOf(t), s = standings(C.S, w), busy = state.busy ? " disabled" : "";
-  // Only redraw the podium when it changes, so the animation doesn't restart on every tap.
-  const svg = Twins.scene({ twins: TWINS, lead: s.lead, sweat: C.trail.some(e => e.kind === "win" && weekOf(e.day) === w) });
-  if (svg !== lastScene) { $("#podium").innerHTML = svg; lastScene = svg; }
-
-  const daysLeft = 6 - daysBetween(w, t), sum = s.v[0] + s.v[1], left = sum ? s.v[0] / sum : 0.5;
-  const lead = s.lead < 0 ? "Level pegging" : `${esc(TWINS[s.lead].name)} leads ${s.onMisses ? "on fewer misses" : `by ${plural(Math.abs(s.v[0] - s.v[1]), "day")}`}`;
-  const lw = addDays(w, -7);
-  let last = "";
-  if (C.started && lw >= weekOf(C.first)) {
-    const p = standings(C.S, lw);
-    last = p.lead < 0 ? ` Last week was a draw, ${p.v[0]}–${p.v[1]}.` : ` Last week: ${esc(TWINS[p.lead].name)} won ${p.v[p.lead]}–${p.v[1 - p.lead]}.`;
-  }
-  $("#tug").innerHTML = `<div class="row-split"><h2 class="h">This week so far</h2><span class="fine">${daysLeft ? `${plural(daysLeft, "day")} to go` : "Last day"}</span></div>
-    <div class="tug-scores">${TWINS.map((p, i) => i ? `<span class="${p.key}"><b>${s.v[i]}</b> ${esc(p.name)}</span>` : `<span class="${p.key}">${esc(p.name)} <b>${s.v[i]}</b></span>`).join("")}</div>
-    <div class="rope" aria-hidden="true"><span class="${TWINS[0].key}" style="flex-grow:${left}"></span><span class="${TWINS[1].key}" style="flex-grow:${1 - left}"></span></div>
-    <p class="fine">${lead}. Most days replied, Monday to Sunday, takes the top step.${last}</p>`;
-
+  const busy = state.busy ? " disabled" : "";
   const net = C.S[0].earned - C.S[1].earned;
   $("#money").innerHTML = `<p class="money-head">${net ? `${esc(C.S[net > 0 ? 0 : 1].p.name)} is <b>${gbp(Math.abs(net))}</b> up overall` : "All square on money"}</p>
     <div class="wallets">${C.S.map((x, i) => {
@@ -123,6 +165,7 @@ function renderScores(res, C, t) {
     <p class="fine">You each win ${gbp(STAKE)} for every day the other misses and you don’t. Once the money’s out of the joint account, tap “Mark taken” so nobody claims it twice.</p>`;
 
   const rows = [
+    ["Points", x => x.points],
     ["Days replied", x => x.done],
     ["Days missed", x => x.missed],
     ["Hit rate", x => (x.done + x.missed ? Math.round((100 * x.done) / (x.done + x.missed)) + "%" : "–")],
@@ -155,6 +198,7 @@ function render() {
   const msg = state.message || (DEMO ? "Demo mode. These results are made up, and anything you log stays on this device until the Google Form is connected." : state.loading ? "Fetching the latest results…" : "");
   banner.hidden = !msg; banner.textContent = msg; banner.classList.toggle("error", !!state.message);
   renderToday(res, C, t);
+  renderPets(C, t);
   renderScores(res, C, t);
 }
 
@@ -184,15 +228,17 @@ async function logDay(i, val, kb) {
   state.busy = true; render();
   // Just opened? Give the first load a moment, so this save is compared with the sheet rather than an old copy.
   if (state.loading) await Promise.race([firstLoad, new Promise(r => setTimeout(r, 4000))]);
+  const was = crunch(results(), today()).S[i].stage;
   const sent = await send(p.name, d, raw);
   state.busy = false;
   if (sent) remember({ who: p.name, day: d, raw, ts: Date.now() });
   render();
   refocus(`[data-log="${i}"][data-val="${val}"]`, kb);
   if (!sent) return;
-  const t = today(), when = dayName(d, t), them = statusOf(results(), q, d);
+  const t = today(), when = dayName(d, t), them = statusOf(results(), q, d), now = crunch(results(), t).S[i].stage;
+  const pet = p.petName, petNews = now > was ? (was === 0 ? `${pet} hatched!` : `${pet}’s grown into a ${SPECIES[p.pet].stages[now]}!`) : `${pet} gets ${POINTS} points.`;
   toast(raw === "clear" ? `Cleared ${p.name} for ${when}.`
-    : raw === "done" ? (them === "missed" ? `Da iawn, ${p.name}! ${q.name} missed, so that’s ${gbp(STAKE)} to you.` : `Da iawn, ${p.name}! Logged for ${when}.`)
+    : raw === "done" ? `Da iawn, ${p.name}!${d === t ? "" : ` Logged for ${when}.`} ${petNews}${them === "missed" ? ` ${q.name} missed, so that’s ${gbp(STAKE)} to you.` : ""}`
     : them === "done" ? `${p.name} missed ${when}. ${q.name} takes ${gbp(STAKE)}.` : `Logged: ${p.name} missed ${when}.`);
 }
 
@@ -253,7 +299,7 @@ async function refresh() {
 }
 
 /* ---------- tabs and taps ---------- */
-const VIEWS = ["today", "scores"];
+const VIEWS = ["today", "pets", "scores"];
 function show(view, push) {
   if (!VIEWS.includes(view)) view = "today";
   state.view = view;
